@@ -30,6 +30,15 @@ public class ProntuarioController {
         return ResponseEntity.ok(prontuarioComponent.buscarPorPaciente(pacienteId));
     }
 
+    @GetMapping("/email")
+    public ResponseEntity<Prontuario> buscarPorEmail(@RequestParam String email) {
+        var paciente = pacienteComponent.buscarPorEmail(email);
+        if (paciente == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(prontuarioComponent.buscarPorPaciente(paciente.getId()));
+    }
+
     @PostMapping("/paciente/{pacienteId}/atendimentos")
     public ResponseEntity<?> registrarAtendimento(@PathVariable UUID pacienteId, @RequestBody Atendimento atendimento) {
         try {

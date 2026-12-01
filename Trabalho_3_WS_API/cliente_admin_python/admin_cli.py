@@ -72,7 +72,7 @@ def consultar_prontuario():
 def menu():
     while True:
         print("\n=========================================")
-        print(" PAINEL ADMINISTRATIVO HOSPITALAR (PYTHON)")
+        print(" PAINEL ADMINISTRATIVO HOSPITALAR")
         print("=========================================")
         print("1. Cadastrar paciente")
         print("2. Listar pacientes")

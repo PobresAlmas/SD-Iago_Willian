@@ -19,9 +19,9 @@ Os dados ficam em memória e são perdidos quando o servidor é reiniciado. O mo
 
 - `ServidorSistemaHospitalar`: API em Java com Spring Boot, organizada em `model`, `component` e `controller`.
 - `cliente_admin_python`: painel administrativo em Python para cadastrar e listar pacientes e registrar atendimentos.
-- `cliente_assinante_go`: portal do paciente em Go para informar o UUID e consultar o prontuário.
+- `cliente_assinante_go`: portal do paciente em Go para informar o e-mail e consultar o prontuário.
 
-Os clientes têm papéis diferentes: a equipe hospitalar registra os dados pelo cliente Python; o paciente consulta seu prontuário pelo cliente Go.
+Os clientes têm papéis diferentes: a equipe hospitalar registra os dados pelo cliente Python; o paciente informa seu e-mail e consulta o prontuário pelo cliente Go.
 
 ## Endpoints REST
 
@@ -31,6 +31,7 @@ Os clientes têm papéis diferentes: a equipe hospitalar registra os dados pelo 
 | `GET` | `/api/pacientes` | Lista pacientes |
 | `GET` | `/api/pacientes/{id}` | Consulta paciente |
 | `GET` | `/api/prontuarios/paciente/{pacienteId}` | Consulta prontuário e atendimentos |
+| `GET` | `/api/prontuarios/email?email={email}` | Localiza o prontuário pelo e-mail do paciente |
 | `POST` | `/api/prontuarios/paciente/{pacienteId}/atendimentos` | Registra atendimento no prontuário |
 
 Exemplo de cadastro (o servidor gera e retorna o UUID):
@@ -75,7 +76,7 @@ Pré-requisitos: Java 17 ou superior, Python 3 e Go 1.20 ou superior.
    python admin_cli.py
    ```
 
-3. Para consulta do paciente, inicie o cliente Go. Cadastre o paciente e registre atendimentos pelo cliente Python; use o UUID retornado no portal Go para consultar o prontuário.
+3. Para consulta do paciente, inicie o cliente Go. Cadastre o paciente e registre atendimentos pelo cliente Python; informe o e-mail cadastrado no portal Go para consultar o prontuário.
 
    ```bash
    cd cliente_assinante_go

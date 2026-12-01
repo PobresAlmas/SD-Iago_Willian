@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 )
@@ -35,33 +36,40 @@ func lerLinha(prompt string) string {
 	return strings.TrimSpace(texto)
 }
 
-func consultarProntuario(pacienteID string) {
-	if pacienteID == "" {
-		fmt.Println("Informe primeiro o UUID do paciente.")
-		return
+func buscarProntuario(email string) (*Prontuario, error) {
+	if email == "" {
+		return nil, fmt.Errorf("informe o e-mail do paciente")
 	}
 
-	url := fmt.Sprintf("%s/prontuarios/paciente/%s", baseURL, pacienteID)
-	resp, err := http.Get(url)
+	endpoint := fmt.Sprintf("%s/prontuarios/email?email=%s", baseURL, url.QueryEscape(email))
+	resp, err := http.Get(endpoint)
 	if err != nil {
-		fmt.Printf("[FALHA DE REDE] %v\n", err)
-		return
+		return nil, fmt.Errorf("falha de rede: %w", err)
 	}
 	defer resp.Body.Close()
 
 	corpo, err := io.ReadAll(resp.Body)
 	if err != nil {
-		fmt.Printf("[ERRO] Não foi possível ler a resposta: %v\n", err)
-		return
+		return nil, fmt.Errorf("não foi possível ler a resposta: %w", err)
+	}
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, fmt.Errorf("nenhum paciente encontrado com esse e-mail")
 	}
 	if resp.StatusCode != http.StatusOK {
-		fmt.Printf("[ERRO %d] Paciente ou prontuário não encontrado. Confira o UUID.\n", resp.StatusCode)
-		return
+		return nil, fmt.Errorf("servidor respondeu com status %d: %s", resp.StatusCode, strings.TrimSpace(string(corpo)))
 	}
 
 	var prontuario Prontuario
 	if err := json.Unmarshal(corpo, &prontuario); err != nil {
-		fmt.Printf("[ERRO] Resposta inválida do servidor: %v\n", err)
+		return nil, fmt.Errorf("resposta inválida do servidor: %w", err)
+	}
+	return &prontuario, nil
+}
+
+func consultarProntuario(email string) {
+	prontuario, err := buscarProntuario(email)
+	if err != nil {
+		fmt.Printf("[ERRO] %v\n", err)
 		return
 	}
 
@@ -78,25 +86,32 @@ func consultarProntuario(pacienteID string) {
 }
 
 func main() {
-	pacienteID := ""
+	emailPaciente := ""
 	for {
 		fmt.Println("\n=========================================")
-		fmt.Println(" PORTAL DO PACIENTE (GO)")
-		if pacienteID == "" {
-			fmt.Println(" UUID informado: nenhum")
+		fmt.Println(" PORTAL DO PACIENTE")
+		if emailPaciente == "" {
+			fmt.Println(" E-mail informado: nenhum")
 		} else {
-			fmt.Printf(" UUID informado: %s\n", pacienteID)
+			fmt.Printf(" E-mail informado: %s\n", emailPaciente)
 		}
 		fmt.Println("=========================================")
-		fmt.Println("1. Informar ou trocar UUID do paciente")
+		fmt.Println("1. Informar ou trocar e-mail do paciente")
 		fmt.Println("2. Consultar meu prontuário")
 		fmt.Println("0. Sair")
 
 		switch lerLinha("Escolha uma opção: ") {
 		case "1":
-			pacienteID = lerLinha("UUID do paciente: ")
+			emailInformado := lerLinha("E-mail do paciente: ")
+			prontuario, err := buscarProntuario(emailInformado)
+			if err != nil {
+				fmt.Printf("[ERRO] %v\n", err)
+				continue
+			}
+			emailPaciente = emailInformado
+			fmt.Printf("[SUCESSO] Paciente localizado. Prontuário #%s disponível.\n", prontuario.ID)
 		case "2":
-			consultarProntuario(pacienteID)
+			consultarProntuario(emailPaciente)
 		case "0":
 			os.Exit(0)
 		default:

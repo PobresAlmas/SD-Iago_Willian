@@ -22,6 +22,18 @@ public class PacienteComponent {
         return pacientes.get(id);
     }
 
+    public Paciente buscarPorEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return null;
+        }
+        String emailNormalizado = email.trim();
+        return pacientes.values().stream()
+                .filter(paciente -> paciente.getEmail() != null
+                        && paciente.getEmail().trim().equalsIgnoreCase(emailNormalizado))
+                .findFirst()
+                .orElse(null);
+    }
+
     public Collection<Paciente> listarTodos() {
         return pacientes.values();
     }
