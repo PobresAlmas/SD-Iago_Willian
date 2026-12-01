@@ -1,6 +1,6 @@
 spring:
   application:
-    name: servidor-notificacoes
+    name: servidor-sistema-hospitalar
 
   server:
     port: 8080

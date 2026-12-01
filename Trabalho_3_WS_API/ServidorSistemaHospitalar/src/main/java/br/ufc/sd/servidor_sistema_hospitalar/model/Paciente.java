@@ -1,9 +1,9 @@
-package br.ufc.sd.servidor_notificacoes.model;
-
-import java.util.UUID;
+package br.ufc.sd.servidor_sistema_hospitalar.model;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.UUID;
 
 @Data
 @NoArgsConstructor

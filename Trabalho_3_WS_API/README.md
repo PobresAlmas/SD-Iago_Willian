@@ -17,7 +17,7 @@ Os dados ficam em memória e são perdidos quando o servidor é reiniciado. O mo
 
 ## Aplicações
 
-- `servidor-notificacoes`: API em Java com Spring Boot, organizada em `model`, `component` e `controller`.
+- `ServidorSistemaHospitalar`: API em Java com Spring Boot, organizada em `model`, `component` e `controller`.
 - `cliente_admin_python`: painel administrativo em Python para cadastrar e listar pacientes e registrar atendimentos.
 - `cliente_assinante_go`: portal do paciente em Go para informar o UUID e consultar o prontuário.
 
@@ -61,7 +61,7 @@ Pré-requisitos: Java 17 ou superior, Python 3 e Go 1.20 ou superior.
 1. Inicie o servidor:
 
    ```bash
-   cd servidor-notificacoes
+   cd ServidorSistemaHospitalar
    ./mvnw spring-boot:run
    ```
 

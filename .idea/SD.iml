@@ -2,7 +2,13 @@
 <module type="JAVA_MODULE" version="4">
   <component name="NewModuleRootManager" inherit-compiler-output="true">
     <exclude-output />
-    <content url="file://$MODULE_DIR$" />
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/Trabalho_2_RMI" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/Trabalho_3_WS_API/ServidorSistemaHospitalar" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/Trabalho_4_Fila" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/com-processos" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/lab-1" isTestSource="false" />
+    </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>

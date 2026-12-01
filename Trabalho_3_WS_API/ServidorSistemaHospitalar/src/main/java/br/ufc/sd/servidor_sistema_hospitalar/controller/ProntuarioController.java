@@ -1,9 +1,9 @@
-package br.ufc.sd.servidor_notificacoes.controller;
+package br.ufc.sd.servidor_sistema_hospitalar.controller;
 
-import br.ufc.sd.servidor_notificacoes.component.PacienteComponent;
-import br.ufc.sd.servidor_notificacoes.component.ProntuarioComponent;
-import br.ufc.sd.servidor_notificacoes.model.Atendimento;
-import br.ufc.sd.servidor_notificacoes.model.Prontuario;
+import br.ufc.sd.servidor_sistema_hospitalar.component.PacienteComponent;
+import br.ufc.sd.servidor_sistema_hospitalar.component.ProntuarioComponent;
+import br.ufc.sd.servidor_sistema_hospitalar.model.Atendimento;
+import br.ufc.sd.servidor_sistema_hospitalar.model.Prontuario;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

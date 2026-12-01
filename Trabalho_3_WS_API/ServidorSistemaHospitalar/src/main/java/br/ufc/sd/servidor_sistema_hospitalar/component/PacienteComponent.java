@@ -1,6 +1,6 @@
-package br.ufc.sd.servidor_notificacoes.component;
+package br.ufc.sd.servidor_sistema_hospitalar.component;
 
-import br.ufc.sd.servidor_notificacoes.model.Paciente;
+import br.ufc.sd.servidor_sistema_hospitalar.model.Paciente;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;

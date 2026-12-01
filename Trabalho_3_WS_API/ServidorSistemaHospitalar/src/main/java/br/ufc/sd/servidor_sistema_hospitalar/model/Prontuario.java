@@ -1,4 +1,4 @@
-package br.ufc.sd.servidor_notificacoes.model;
+package br.ufc.sd.servidor_sistema_hospitalar.model;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
