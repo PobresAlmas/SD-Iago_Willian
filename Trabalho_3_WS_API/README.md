@@ -1,130 +1,89 @@
-# Sistema de Notificações Distribuídas (WS / API REST)
+# Sistema de Gerenciamento Hospitalar (Web Services / API REST)
 
-Projeto desenvolvido para a disciplina de **Sistemas Distribuídos (QXD0043)** da **Universidade Federal do Ceará (UFC) — Campus de Quixadá**, ministrada pelo Prof. Rafael Braga (Trabalho 3 — Componentes, Web Services e API).
+Projeto da disciplina de Sistemas Distribuídos (QXD0043), da Universidade Federal do Ceará — Campus de Quixadá. O trabalho implementa um sistema hospitalar com comunicação cliente-servidor por HTTP/REST e troca de dados em JSON.
 
-A aplicação implementa um sistema de gerenciamento e entrega de notificações baseado na arquitetura **Cliente-Servidor** utilizando protocolo de requisição/resposta **HTTP/REST (JSON)**, com projetos desacoplados e interoperabilidade entre **três linguagens de programação** distintas: **Java** no servidor e **Python** e **Go** nos clientes.
+## Integrantes
 
----
+- Antônio Willian Silva Oliveira — Matrícula: 567294
+- Iago de Oliveira Lô — Matrícula: 565321
 
-## Integrantes da Equipe
+## Domínio
 
-- **Alunos:**
-  - **Antônio Willian Silva Oliveira** — Matrícula: 567294
-  - **Iago de Oliveira Lô** — Matrícula: 565321
+- **Paciente**: pessoa cadastrada no sistema, identificada por UUID e com nome, idade e e-mail.
+- **Prontuário**: criado automaticamente para cada paciente, com UUID próprio.
+- **Atendimento**: registro com UUID associado ao prontuário, contendo profissional, descrição, diagnóstico, medicamentos e data/hora.
 
-## Arquitetura do Sistema
+Os dados ficam em memória e são perdidos quando o servidor é reiniciado. O modelo de paciente segue o tema do Trabalho 4 (`Paciente` e `Prontuario`); este trabalho mantém a comunicação REST e não depende do RabbitMQ.
 
-O sistema é dividido em três aplicações independentes:
+## Aplicações
 
-1. **Servidor de Notificações (`servidor-notificacoes`) — Java / Spring Boot**
-   - Expõe os serviços remotos via API RESTful.
-   - Estruturado em camadas (`model`, `component` e `controller`) contemplando **3 entidades/componentes distribuídos principais**:
-     - **Usuários (`Usuario` / `UsuarioComponent` / `UsuarioController`)**: Cadastro, consulta e gerenciamento de usuários no sistema.
-     - **Canais de Notificação (`CanalNotificacoes` / `CanalComponent` / `CanalController`)**: Criação, listagem e inscrição de assinantes em canais temáticos.
-     - **Notificações (`Notificacao` / `NotificacaoComponent` / `NotificacaoController`)**: Publicação, consulta e entrega de mensagens vinculadas aos canais.
+- `servidor-notificacoes`: API em Java com Spring Boot, organizada em `model`, `component` e `controller`.
+- `cliente_admin_python`: painel administrativo em Python para cadastrar e listar pacientes e registrar atendimentos.
+- `cliente_assinante_go`: portal do paciente em Go para informar o UUID e consultar o prontuário.
 
-2. **Cliente Administrativo (`cliente_admin_python`) — Python**
-   - Interface de linha de comando (`admin_cli.py`) voltada à administração do sistema, permitindo gerenciar usuários, administrar canais de notificação e disparar mensagens via requisições HTTP à API.
+Os clientes têm papéis diferentes: a equipe hospitalar registra os dados pelo cliente Python; o paciente consulta seu prontuário pelo cliente Go.
 
-3. **Cliente Assinante (`cliente_assinante_go`) — Go**
-   - Aplicação cliente (`main.go`) voltada aos usuários assinantes para interação com os canais disponíveis, realização de inscrições e leitura de notificações.
+## Endpoints REST
 
----
+| Método | Rota | Ação |
+|---|---|---|
+| `POST` | `/api/pacientes` | Cadastra paciente e cria seu prontuário |
+| `GET` | `/api/pacientes` | Lista pacientes |
+| `GET` | `/api/pacientes/{id}` | Consulta paciente |
+| `GET` | `/api/prontuarios/paciente/{pacienteId}` | Consulta prontuário e atendimentos |
+| `POST` | `/api/prontuarios/paciente/{pacienteId}/atendimentos` | Registra atendimento no prontuário |
 
-## Estrutura do Repositório
+Exemplo de cadastro (o servidor gera e retorna o UUID):
 
-```text
-.
-├── docs/
-│   └── demonstracao.mp4          # Vídeo demonstrando o código-fonte e a execução cliente-servidor
-├── servidor-notificacoes/        # Servidor API REST em Java + Spring Boot
-│   ├── src/main/java/br/ufc/sd/servidor_notificacoes/
-│   │   ├── component/            # Regras de negócio e componentes (Usuario, Canal, Notificacao)
-│   │   ├── controller/           # Endpoints REST (UsuarioController, CanalController, NotificacaoController)
-│   │   ├── model/                # Modelos de domínio (Usuario, CanalNotificacoes, Notificacao)
-│   │   └── ServidorNotificacoesApplication.java
-│   ├── src/main/resources/
-│   │   └── application.yaml      # Configurações do servidor Spring Boot
-│   └── pom.xml                   # Dependências e build Maven
-├── cliente_admin_python/         # Cliente CLI Administrativo em Python
-│   ├── admin_cli.py
-│   └── requirements.txt
-└── cliente_assinante_go/         # Cliente CLI Assinante em Go
-    ├── go.mod
-    └── main.go
+```json
+{
+  "nome": "Maria da Silva",
+  "idade": 42,
+  "email": "maria@example.com"
+}
 ```
 
----
+Exemplo de atendimento:
 
-## Tecnologias Utilizadas
-
-- **Servidor:** Java, Spring Boot, Maven
-- **Cliente Administrativo:** Python 3
-- **Cliente Assinante:** Go
-- **Comunicação:** Arquitetura RESTful sobre HTTP com troca de mensagens em JSON
-
----
-
-## Como Executar o Projeto
-
-### Pré-requisitos
-
-Certifique-se de ter instalado em seu ambiente:
-
-- **Java JDK** (17 ou superior)
-- **Python 3** (`pip` e `venv`)
-- **Go** (1.20 ou superior)
-
-> **Nota:** Inicie primeiro o servidor para que os clientes consigam estabelecer comunicação via HTTP (por padrão, o Spring Boot inicia na porta `8080`).
-
-### 1. Executar o Servidor (`servidor-notificacoes`)
-
-No diretório `servidor-notificacoes`, utilize o Maven Wrapper incluído no projeto:
-
-**Linux / macOS:**
-
-```bash
-cd servidor-notificacoes
-./mvnw spring-boot:run
+```json
+{
+  "profissional": "Dra. Ana Souza",
+  "descricao": "Consulta clínica",
+  "diagnostico": "Gripe",
+  "medicamentos": "Repouso e hidratação"
+}
 ```
 
-**Windows:**
+## Como executar
 
-```cmd
-cd servidor-notificacoes
-mvnw.cmd spring-boot:run
-```
+Pré-requisitos: Java 17 ou superior, Python 3 e Go 1.20 ou superior.
 
-### 2. Executar o Cliente Administrativo (`cliente_admin_python`)
+1. Inicie o servidor:
 
-Em um novo terminal, acesse a pasta do cliente Python, instale as dependências e execute a CLI:
+   ```bash
+   cd servidor-notificacoes
+   ./mvnw spring-boot:run
+   ```
 
-```bash
-cd cliente_admin_python
-python -m venv .venv
-source .venv/bin/activate      # No Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python admin_cli.py
-```
+   No Windows, use `mvnw.cmd spring-boot:run`. O servidor inicia por padrão na porta `8080`.
 
-### 3. Executar o Cliente Assinante (`cliente_assinante_go`)
+2. Em outro terminal, inicie o cliente Python:
 
-Em outro terminal, acesse a pasta do cliente Go e execute a aplicação:
+   ```bash
+   cd cliente_admin_python
+   pip install -r requirements.txt
+   python admin_cli.py
+   ```
 
-```bash
-cd cliente_assinante_go
-go run main.go
-```
+3. Para consulta do paciente, inicie o cliente Go. Cadastre o paciente e registre atendimentos pelo cliente Python; use o UUID retornado no portal Go para consultar o prontuário.
 
----
+   ```bash
+   cd cliente_assinante_go
+   go run main.go
+   ```
+
+Os clientes apontam para `http://localhost:8080/api`.
 
 ## Demonstração
 
-O vídeo completo apresentando a estrutura do código-fonte do servidor e dos clientes, bem como a interação em tempo real entre as aplicações, está disponível em:
-
-- [`docs/demonstracao.mp4`](docs/demonstracao.mp4)
-
-<video width="640" height="360" controls>
-  <source src="docs/demonstracao.mp4" type="video/mp4">
-  Seu navegador não suporta o elemento de vídeo.
-</video>
+O vídeo da demonstração está em [`docs/demonstracao.mp4`](docs/demonstracao.mp4).

@@ -1,15 +1,15 @@
 package br.ufc.sd.servidor_notificacoes.model;
 
-import lombok.AllArgsConstructor;
+import java.util.UUID;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
-public class Usuario {
-    private Long id;
+public class Paciente {
+    private UUID id;
     private String nome;
+    private int idade;
     private String email;
-    private String tipo;
 }
